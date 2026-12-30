@@ -30,6 +30,30 @@ context("Recordings", function () {
       ).as("recordingsResults");
     });
 
+    it("lists speakers when the source transcribes ý as y", () => {
+      cy.intercept("https://speech-db.altlab.app/moswacihk/api/bulk_search?*", {
+        body: { matched_recordings: [], not_found: [] },
+      });
+      cy.intercept("https://speech-db.altlab.app/maskwacis/api/bulk_search?*", {
+        body: {
+          matched_recordings: [
+            {
+              wordform: "pacipayiw",
+              speaker_name: "Test speaker",
+              language: ["Test"],
+              recording_url: "/test.m4a",
+            },
+          ],
+          not_found: [],
+        },
+      });
+      cy.visitLemma("pacipaýiw");
+      cy.get("[data-cy=play-recording]").first().click();
+      cy.get("[data-cy=recordings-dropdown] option")
+        .should("have.length", 1)
+        .and("contain", "Test speaker");
+    });
+
     it("should play a recording via a 🔊 icon", function () {
       // Get to the definition/paradigm page for "wâpamêw"
       cy.visitLemma("wâpamêw");
