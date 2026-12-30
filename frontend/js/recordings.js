@@ -84,9 +84,15 @@ export async function retrieveListOfSpeakers() {
   let response = await getRecordingsForWordformsFromMultipleUrls([wordform]);
   let matchedRecordings = replaceMacrons(response["matched_recordings"]);
 
-  displaySpeakerList(
-    matchedRecordings.filter((result) => result.wordform === wordform)
+  // Speech sources can spell the same headword differently (e.g. ý as y).
+  const speakers = matchedRecordings.filter(
+    (result) =>
+      result.wordform === wordform ||
+      response.spelling_matches[result.wordform]?.includes(wordform)
   );
+  if (!speakers.length) return;
+
+  displaySpeakerList(speakers);
   showRecordingsExplainerText();
   SPEAKER_LIST_SHOWING = true;
 
